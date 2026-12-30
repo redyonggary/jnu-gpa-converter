@@ -16,26 +16,32 @@
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
+        <script>
+            // 직접 고른 밝기를 첫 화면이 그려지기 전에 붙인다. 없으면 CSS가 기기 설정을 따른다.
+            try {
+                var saved = localStorage.getItem("theme");
+                if (saved === "light" || saved === "dark")
+                    document.documentElement.dataset.theme = saved;
+            } catch (e) {} // 저장소가 막힌 브라우저
+        </script>
         <style>
             :root {
-                /* 어두운 바탕 계열 — 페이지 배경 / 칸 배경 / 경계선 */
-                --ink: #0c1214;
-                --ink2: #151e21;
-                --edge: #243033;
-                /* 계기판(밝은 금속판) 계열 — 판 바탕 / 음영 구간 / 각인 글자 */
-                --plate: #e8e3d6;
-                --plate2: #dcd5c4;
-                --engrave: #2b3a3d;
-                /* 어두운 바탕 위 보조 글자 — 흐린 쪽 / 조금 밝은 쪽 */
-                --muted: #7f8c8d;
-                --dim: #9aa6a4;
-                /* 커서·강조 주황 */
-                --hair: #e2501b;
-                /* --hair를 밝은 계기판(--plate) 위 '글자'에 쓰면 대비가 3.0:1로
-                   본문 기준(4.5:1)에 못 미친다. 판 위 텍스트 전용 어두운 주황. */
-                --hair-deep: #a83c10;
-                /* 머리말·강조 라벨용 놋쇠색 */
-                --brass: #c2984a;
+                /* 다크 모드 (기본) */
+                color-scheme: dark;
+                /* 페이지 배경 / 칸·계기판 배경 / 음영 구간 / 경계선 */
+                --ink: #0f1116;
+                --ink2: #171a21;
+                --band: #2a2f3a;
+                --edge: #2a2f3a;
+                /* 본문 글자 / 보조 글자 */
+                --text: #e8eaed;
+                --muted: #9aa3b2;
+                /* 커서·강조 파랑 (반투명으로도 써서 숫자로 둔다) / 그 위의 글자 */
+                --hair-rgb: 77, 163, 255;
+                --hair: rgb(var(--hair-rgb));
+                --on-hair: #0f1116;
+                /* 일치하는 값이 없을 때 */
+                --warn: #f5a623;
                 /* 네 플랫폼 공통 탑재 한글 폰트는 없음. 각 OS의 시스템 폰트로 해석되는
                    단일 스택 사용 — macOS/iOS: Apple SD Gothic Neo ·
                    Windows: 맑은 고딕 · Android: Noto Sans CJK KR */
@@ -44,6 +50,33 @@
                     "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic",
                     "맑은 고딕", Roboto, "Noto Sans KR", "Noto Sans CJK KR",
                     sans-serif;
+            }
+            /* 라이트 모드. 아래 두 블록은 값이 같아야 한다 — 기기가 라이트일 때 / 직접 골랐을 때 */
+            @media (prefers-color-scheme: light) {
+                :root:not([data-theme="dark"]) {
+                    color-scheme: light;
+                    --ink: #f4f5f7;
+                    --ink2: #ffffff;
+                    --band: #e3e7ed;
+                    --edge: #dde1e7;
+                    --text: #1b1f27;
+                    --muted: #5b6472;
+                    --hair-rgb: 26, 115, 232;
+                    --on-hair: #ffffff;
+                    --warn: #8a5a00;
+                }
+            }
+            :root[data-theme="light"] {
+                color-scheme: light;
+                --ink: #f4f5f7;
+                --ink2: #ffffff;
+                --band: #e3e7ed;
+                --edge: #dde1e7;
+                --text: #1b1f27;
+                --muted: #5b6472;
+                --hair-rgb: 26, 115, 232;
+                --on-hair: #ffffff;
+                --warn: #8a5a00;
             }
             * {
                 box-sizing: border-box;
@@ -55,7 +88,7 @@
             }
             body {
                 background: var(--ink);
-                color: var(--plate);
+                color: var(--text);
                 font-family: var(--ui);
                 line-height: 1.55;
                 /* iOS 가로 전환 시 본문만 커지는 자동 확대를 막는다 */
@@ -75,6 +108,7 @@
 
             /* ── 머리 ── */
             .head {
+                position: relative;
                 padding: 34px 4px 22px;
                 border-bottom: 1px solid var(--edge);
             }
@@ -83,8 +117,27 @@
                 font-size: 10px;
                 font-weight: 500;
                 letter-spacing: 0.22em;
-                color: var(--brass);
+                color: var(--muted);
                 margin: 0 0 12px;
+            }
+            #theme {
+                position: absolute;
+                top: 20px;
+                right: 0;
+                padding: 12px;
+                line-height: 0;
+                background: var(--ink2);
+                border: 1px solid var(--edge);
+                border-radius: 7px;
+                color: var(--muted);
+                cursor: pointer;
+            }
+            :root[data-theme] #theme .half {
+                display: none;
+            }
+            #theme:focus-visible {
+                outline: 2px solid var(--hair);
+                outline-offset: 2px;
             }
             .head h1 {
                 margin: 0;
@@ -102,7 +155,7 @@
                 font-family: var(--ui);
                 font-size: 10.5px;
                 line-height: 1.9;
-                color: var(--dim);
+                color: var(--muted);
                 letter-spacing: -0.01em;
             }
             .srcs span {
@@ -129,7 +182,7 @@
                 border-radius: 1px;
                 cursor: pointer;
                 background: var(--ink2);
-                color: var(--dim);
+                color: var(--muted);
                 padding: 12px 6px;
                 font-family: var(--ui);
                 font-size: 12px;
@@ -139,8 +192,8 @@
                     color 0.15s;
             }
             .dir button[aria-pressed="true"] {
-                background: var(--plate);
-                color: var(--ink);
+                background: var(--hair);
+                color: var(--on-hair);
                 font-weight: 600;
             }
             .dir button:focus-visible {
@@ -151,7 +204,7 @@
             @media (hover: hover) {
                 .dir button[aria-pressed="false"]:hover {
                     background: var(--edge);
-                    color: var(--plate);
+                    color: var(--text);
                 }
             }
 
@@ -159,13 +212,11 @@
             .plate {
                 position: relative;
                 margin: 20px 0 0;
-                background: var(--plate);
+                background: var(--ink2);
                 border-radius: 3px;
                 padding: 16px 0 14px;
-                color: var(--engrave);
-                box-shadow:
-                    0 1px 0 #f6f3ea inset,
-                    0 10px 26px rgba(0, 0, 0, 0.42);
+                color: var(--text);
+                box-shadow: 0 0 0 1px var(--edge);
                 /* pan-y: 세로 스크롤은 브라우저에 넘기고 가로 드래그만 앱이 처리한다.
                    none으로 두면 모바일에서 계기판 위에 손가락이 닿는 순간
                    페이지 스크롤이 통째로 막힌다. */
@@ -209,19 +260,19 @@
                 left: 0;
                 right: 0;
                 height: 1px;
-                background: var(--engrave);
+                background: var(--text);
                 opacity: 0.55;
             }
             .scale .band {
                 position: absolute;
                 height: 26px;
-                background: var(--plate2);
+                background: var(--band);
                 border-radius: 1px;
             }
             .scale .t {
                 position: absolute;
                 width: 1px;
-                background: var(--engrave);
+                background: var(--text);
                 opacity: 0.5;
             }
             .scale .t.maj {
@@ -232,7 +283,7 @@
                 position: absolute;
                 font-family: var(--ui);
                 font-size: 10px;
-                color: var(--engrave);
+                color: var(--text);
                 transform: translateX(-50%);
                 white-space: nowrap;
                 opacity: 0.85;
@@ -244,13 +295,12 @@
                 font-size: 10px;
                 font-weight: 600;
                 letter-spacing: 0.1em;
-                color: var(--engrave);
-                /* 0.55는 판 위에서 대비 3.4:1로 미달 -> 0.75 (4.8:1) */
+                color: var(--text);
                 opacity: 0.75;
             }
             .scale.live .cap {
                 opacity: 1;
-                color: var(--hair-deep);
+                color: var(--hair);
             }
             /* 4.5 눈금자는 마커 판독값과 캡션이 같은 높이 띠를 쓴다(56px 안에 라벨·
                눈금·마커·판독값·캡션을 다 넣느라 자리가 없음). 판독값이 캡션 위로
@@ -275,7 +325,7 @@
                 left: -5px;
                 width: 10px;
                 height: 10px;
-                background: var(--engrave);
+                background: var(--text);
                 transform: rotate(45deg);
                 border-radius: 1px;
             }
@@ -305,18 +355,18 @@
             .axis .lb {
                 z-index: 2;
                 text-shadow:
-                    0 0 3px var(--plate),
-                    0 0 3px var(--plate),
-                    0 0 2px var(--plate);
+                    0 0 3px var(--ink2),
+                    0 0 3px var(--ink2),
+                    0 0 2px var(--ink2);
             }
             .scale .cand {
                 position: absolute;
                 width: 1.5px;
                 /* opacity를 쓰면 안 된다. opacity < 1은 쌓임 맥락을 만들어
                    ①자식 em의 z-index가 그 안에 갇혀 커서 위로 못 올라가고
-                   ②라벨 색까지 곱해져 대비(--hair-deep 4.9:1)가 무너진다.
+                   ②라벨 색까지 곱해져 대비(4.5:1)가 무너진다.
                    선만 흐리게 하려면 색 자체를 반투명하게 준다. */
-                background: rgba(226, 80, 27, 0.45);
+                background: rgba(var(--hair-rgb), 0.45);
             }
             .scale .cand em {
                 position: absolute;
@@ -326,7 +376,7 @@
                 font-style: normal;
                 font-family: var(--ui);
                 font-size: 10px;
-                color: var(--hair-deep);
+                color: var(--hair);
             }
             /* 두 후보는 환산점수 0.2점 = 축 폭의 0.5%밖에 차이가 나지 않아 라벨이
                그대로 겹친다. 아래 후보는 선 왼쪽, 위 후보는 선 오른쪽으로 갈라놓는다.
@@ -440,7 +490,7 @@
                 right: 0;
                 top: 14px;
                 height: 1px;
-                background: var(--engrave);
+                background: var(--text);
                 opacity: 0.4;
             }
             .axis .t {
@@ -448,7 +498,7 @@
                 top: 10px;
                 width: 1px;
                 height: 5px;
-                background: var(--engrave);
+                background: var(--text);
                 opacity: 0.45;
             }
             .axis .lb {
@@ -457,8 +507,7 @@
                 transform: translateX(-50%);
                 font-family: var(--ui);
                 font-size: 9.5px;
-                color: var(--engrave);
-                /* 0.6은 대비 3.2:1로 미달 -> 0.78 (5.1:1) */
+                color: var(--text);
                 opacity: 0.78;
             }
             .axis .name {
@@ -468,8 +517,7 @@
                 font-family: var(--ui);
                 font-size: 9.5px;
                 letter-spacing: 0.1em;
-                color: var(--engrave);
-                /* 0.45는 대비 2.4:1로 미달 -> 0.75 (4.8:1) */
+                color: var(--text);
                 opacity: 0.75;
             }
 
@@ -496,9 +544,9 @@
                 bottom: 0;
                 left: -13px;
                 width: 26px;
-                background: rgba(226, 80, 27, 0.06);
-                border-left: 1px solid rgba(226, 80, 27, 0.18);
-                border-right: 1px solid rgba(226, 80, 27, 0.18);
+                background: rgba(var(--hair-rgb), 0.06);
+                border-left: 1px solid rgba(var(--hair-rgb), 0.18);
+                border-right: 1px solid rgba(var(--hair-rgb), 0.18);
             }
             .cursor .knob {
                 position: absolute;
@@ -521,8 +569,7 @@
                 font-family: var(--ui);
                 font-size: 9.5px;
                 line-height: 1.7;
-                color: var(--engrave);
-                /* 0.5는 대비 2.6:1로 미달 -> 0.75 (4.8:1) */
+                color: var(--text);
                 opacity: 0.75;
             }
 
@@ -560,7 +607,7 @@
                 font-size: 23px;
                 font-weight: 500;
                 letter-spacing: -0.03em;
-                color: var(--plate);
+                color: var(--text);
                 line-height: 1;
             }
             .cell.out dd {
@@ -570,7 +617,7 @@
             }
             .cell.out.miss dd {
                 font-size: 19px;
-                color: var(--brass);
+                color: var(--warn);
                 letter-spacing: -0.01em;
             }
             .cell .sub {
@@ -607,7 +654,7 @@
                 background: var(--ink2);
                 border: 1px solid var(--edge);
                 border-radius: 2px;
-                color: var(--plate);
+                color: var(--text);
                 font-family: var(--ui);
                 font-size: 22px;
                 font-weight: 500;
@@ -624,7 +671,7 @@
                 background: var(--ink2);
                 border: 1px solid var(--edge);
                 border-radius: 2px;
-                color: var(--plate);
+                color: var(--text);
                 font-family: var(--ui);
                 font-size: 17px;
                 cursor: pointer;
@@ -640,11 +687,11 @@
             .flag {
                 margin: 12px 0 0;
                 padding: 11px 13px;
-                border-left: 2px solid var(--brass);
+                border-left: 2px solid var(--warn);
                 background: var(--ink2);
                 font-size: 12.5px;
                 line-height: 1.7;
-                color: #d9d2c2;
+                color: var(--text);
                 border-radius: 0 2px 2px 0;
             }
             .flag.ok {
@@ -654,10 +701,10 @@
             .flag b {
                 font-family: var(--ui);
                 font-weight: 600;
-                color: var(--brass);
+                color: var(--warn);
             }
             .flag.ok b {
-                color: var(--plate);
+                color: var(--text);
             }
 
             /* ── 원표 대조 ── */
@@ -670,7 +717,7 @@
                 font-weight: 600;
                 letter-spacing: 0.14em;
                 font-family: var(--ui);
-                color: var(--brass);
+                color: var(--muted);
             }
             .verify p.sub {
                 margin: 0 0 12px;
@@ -712,15 +759,15 @@
                 font-weight: 500;
             }
             td {
-                color: var(--dim);
+                color: var(--muted);
             }
             tr.here td {
-                color: var(--ink);
-                background: var(--plate);
+                color: var(--on-hair);
+                background: var(--hair);
                 font-weight: 600;
             }
             tr.here td:first-child {
-                box-shadow: inset 3px 0 0 var(--hair);
+                box-shadow: inset 3px 0 0 var(--text);
             }
 
             footer {
@@ -736,7 +783,7 @@
                 font-family: var(--ui);
                 font-size: 10px;
                 letter-spacing: 0.14em;
-                color: var(--plate);
+                color: var(--text);
                 font-weight: 600;
             }
             footer section {
@@ -746,7 +793,7 @@
                 margin: 0;
             }
             footer a {
-                color: var(--plate);
+                color: var(--text);
                 text-underline-offset: 3px;
             }
             footer a:focus-visible {
@@ -763,7 +810,7 @@
                 padding: 1px 5px;
                 border: 1px solid var(--edge);
                 border-radius: 2px;
-                color: var(--dim);
+                color: var(--muted);
             }
 
             @media (max-width: 430px) {
@@ -810,6 +857,26 @@
         <div class="shell">
             <header class="head">
                 <p class="kicker">JEJU NATIONAL UNIVERSITY</p>
+                <button type="button" id="theme">
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
+                        <path />
+                        <path
+                            class="half"
+                            d="M12 3.6a8.4 8.4 0 0 0 0 16.8z"
+                            fill="currentColor"
+                            stroke="none"
+                        />
+                    </svg>
+                </button>
                 <h1>평점평균 <em>환산 계산기</em></h1>
                 <div class="srcs">
                     <span>[별표 1] 4.3 평점평균 환산 점수표</span>
@@ -1227,7 +1294,7 @@
                     axis.insertAdjacentHTML("beforeend", html);
                 }
                 // 두 눈금자 + 축을 한 번에 다시 그리고, 현재 입력 방향(toFive)에 맞춰
-                // "live"(활성, 주황색 강조) 클래스를 입력 쪽 눈금자에만 붙인다.
+                // "live"(활성, 강조색) 클래스를 입력 쪽 눈금자에만 붙인다.
                 function engraveAll() {
                     engrave(S43);
                     engrave(S45);
@@ -1641,7 +1708,7 @@
                 // 비스듬히 끌면 브라우저가 스크롤로 가져가 버린다. 손잡이를 잡았거나 가로로 더
                 // 움직인 터치는 드래그로 확정하고 스크롤을 막는다. 나머지는 그대로 스크롤된다.
                 var touchX, touchY, sideways;
-                // 손잡이 중심에서 가로 22px, 세로 30px 안. 빨간 선 전체로 넓히면 화면
+                // 손잡이 중심에서 가로 22px, 세로 30px 안. 세로선 전체로 넓히면 화면
                 // 한가운데라 스크롤이 자주 막힌다.
                 function onKnob(ev) {
                     if (cursor.hidden) return false;
@@ -1755,6 +1822,37 @@
                 cur = src().start;
                 engraveAll();
                 render();
+            })();
+        </script>
+        <script>
+            // 화면 밝기 버튼: 자동(기기 설정) -> 밝게 -> 어둡게 -> 자동
+            (function () {
+                var root = document.documentElement,
+                    btn = document.getElementById("theme"),
+                    NEXT = { auto: "light", light: "dark", dark: "auto" },
+                    LABEL = { auto: "자동", light: "밝게", dark: "어둡게" },
+                    // 반달 원 / 해 / 초승달
+                    ICON = {
+                        auto: "M12 3.6a8.4 8.4 0 0 1 0 16.8a8.4 8.4 0 0 1 0-16.8z",
+                        light: "M7.8 12a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0-8.4 0M12 2.4v2.3M12 19.3v2.3M21.6 12h-2.3M4.7 12H2.4M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6M18.8 18.8l-1.6-1.6M6.8 6.8L5.2 5.2",
+                        dark: "M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8z",
+                    };
+                function show(mode) {
+                    if (mode === "auto") delete root.dataset.theme;
+                    else root.dataset.theme = mode;
+                    btn.querySelector("path").setAttribute("d", ICON[mode]);
+                    btn.title =
+                        "화면 밝기: 지금은 " + LABEL[mode] + ". 눌러서 바꿉니다.";
+                    btn.setAttribute("aria-label", btn.title);
+                }
+                show(root.dataset.theme || "auto");
+                btn.addEventListener("click", function () {
+                    var mode = NEXT[root.dataset.theme || "auto"];
+                    show(mode);
+                    try {
+                        localStorage.setItem("theme", mode);
+                    } catch (e) {} // 저장하지 못해도 이번 화면에서는 그대로 쓴다
+                });
             })();
         </script>
     </body>

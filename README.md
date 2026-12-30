@@ -55,7 +55,7 @@ node test.mjs
 
 ## 환산표 출처
 
-[제주대학교 성적업무 처리 지침](https://www.jejunu.ac.kr/schoolinfo/help/archive.htm?act=download&page=1&seq=195618&no=1)
+[제주대학교 성적업무 처리 지침](https://www.jejunu.ac.kr/schoolinfo/help/archive.htm?act=view&seq=195618)
 (2023. 3. 14. 전부개정)의 [별표 1]과 [별표 2]입니다. 링크가 바뀔 때를 대비해 사본을 함께 둡니다.
 
 - [환산표만 (PDF 2쪽)](docs/4.3_4.5_환산표.pdf) — [별표 1] 4.3 평점평균, [별표 2] 4.5 평점평균

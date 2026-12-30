@@ -1595,6 +1595,7 @@
                     var g = valueFromX(ev.clientX);
                     if (g === null) return;
                     dragging = true;
+                    sideways = onKnob(ev);
                     plate.classList.add("dragging", "by-pointer");
                     plate.setPointerCapture(ev.pointerId);
                     plate.focus({ preventScroll: true });
@@ -1628,15 +1629,24 @@
                     render();
                 }
                 plate.addEventListener("pointerup", endDrag);
-                // 비스듬히 끌면 브라우저가 스크롤로 가져가 버린다. 가로로 더 움직인 터치는
-                // 드래그로 확정하고 스크롤을 막는다. 세로로 더 움직이면 그대로 스크롤된다.
+                // 비스듬히 끌면 브라우저가 스크롤로 가져가 버린다. 손잡이를 잡았거나 가로로 더
+                // 움직인 터치는 드래그로 확정하고 스크롤을 막는다. 나머지는 그대로 스크롤된다.
                 var touchX, touchY, sideways;
+                // 손잡이 중심에서 가로 22px, 세로 30px 안. 빨간 선 전체로 넓히면 화면
+                // 한가운데라 스크롤이 자주 막힌다.
+                function onKnob(ev) {
+                    if (cursor.hidden) return false;
+                    var r = cursor.querySelector(".knob").getBoundingClientRect();
+                    return (
+                        Math.abs(ev.clientX - (r.left + r.right) / 2) <= 22 &&
+                        Math.abs(ev.clientY - (r.top + r.bottom) / 2) <= 30
+                    );
+                }
                 plate.addEventListener(
                     "touchstart",
                     function (ev) {
                         touchX = ev.touches[0].clientX;
                         touchY = ev.touches[0].clientY;
-                        sideways = false;
                     },
                     { passive: true },
                 );

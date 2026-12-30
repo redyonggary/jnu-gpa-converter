@@ -55,11 +55,13 @@ node test.mjs
 
 ## 환산표 출처
 
-- [4.3 평점평균 환산 점수표 (PDF)](docs/table-4.3.pdf) · [4.5 평점평균 환산 기준표 (PDF)](docs/table-4.5.pdf)
-  — [제주대학교 교육대학원 자료실](https://gsedu.jejunu.ac.kr/gsedu/index/community/reference.htm?page=1&act=view&seq=366)의
-  hwp · xls 파일을 PDF로 옮긴 것입니다.
-- [제주대학교 성적업무 처리 지침](https://www.jejunu.ac.kr/schoolinfo/help/archive.htm?act=download&page=1&seq=195618&no=1)(2023. 3. 14. 전부개정)의
-  [별표 1], [별표 2]와도 대조했습니다. 지침의 [별표 2]에는 2.46 행이 빠져 있고, 나머지 값은 모두 같습니다.
+[제주대학교 성적업무 처리 지침](https://www.jejunu.ac.kr/schoolinfo/help/archive.htm?act=download&page=1&seq=195618&no=1)
+(2023. 3. 14. 전부개정)의 [별표 1]과 [별표 2]입니다. 링크가 바뀔 때를 대비해 사본을 함께 둡니다.
+
+- [환산표만 (PDF 2쪽)](docs/conversion-tables.pdf) — [별표 1] 4.3 평점평균, [별표 2] 4.5 평점평균
+- [지침 전문 (PDF 9쪽)](docs/grading-guideline.pdf)
+
+[별표 2]에는 2.46 행이 빠져 있어, 앞뒤 값(2.45는 74.5, 2.47은 74.7)에 맞춰 74.6으로 계산합니다.
 
 ## 주의
 

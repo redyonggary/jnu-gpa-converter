@@ -7,11 +7,11 @@
             content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
         <title>제주대 평점평균 환산 계산기</title>
-        <meta name="description" content="4.3 ↔ 4.5 평점평균을 학교 공식 환산표로 바꿔 줍니다." />
+        <meta name="description" content="4.3 &lt;-> 4.5 평점평균을 학교 공식 환산표로 바꿔 줍니다." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://jnu-gpa-converter.vercel.app/" />
         <meta property="og:title" content="제주대 평점평균 환산 계산기" />
-        <meta property="og:description" content="4.3 ↔ 4.5 평점평균을 학교 공식 환산표로 바꿔 줍니다." />
+        <meta property="og:description" content="4.3 &lt;-> 4.5 평점평균을 학교 공식 환산표로 바꿔 줍니다." />
         <meta property="og:image" content="https://jnu-gpa-converter.vercel.app/docs/og.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -245,7 +245,7 @@
                 font-weight: 600;
                 letter-spacing: 0.1em;
                 color: var(--engrave);
-                /* 0.55는 판 위에서 대비 3.4:1로 미달 → 0.75 (4.8:1) */
+                /* 0.55는 판 위에서 대비 3.4:1로 미달 -> 0.75 (4.8:1) */
                 opacity: 0.75;
             }
             .scale.live .cap {
@@ -458,7 +458,7 @@
                 font-family: var(--ui);
                 font-size: 9.5px;
                 color: var(--engrave);
-                /* 0.6은 대비 3.2:1로 미달 → 0.78 (5.1:1) */
+                /* 0.6은 대비 3.2:1로 미달 -> 0.78 (5.1:1) */
                 opacity: 0.78;
             }
             .axis .name {
@@ -469,7 +469,7 @@
                 font-size: 9.5px;
                 letter-spacing: 0.1em;
                 color: var(--engrave);
-                /* 0.45는 대비 2.4:1로 미달 → 0.75 (4.8:1) */
+                /* 0.45는 대비 2.4:1로 미달 -> 0.75 (4.8:1) */
                 opacity: 0.75;
             }
 
@@ -522,7 +522,7 @@
                 font-size: 9.5px;
                 line-height: 1.7;
                 color: var(--engrave);
-                /* 0.5는 대비 2.6:1로 미달 → 0.75 (4.8:1) */
+                /* 0.5는 대비 2.6:1로 미달 -> 0.75 (4.8:1) */
                 opacity: 0.75;
             }
 
@@ -819,10 +819,10 @@
 
             <div class="dir" role="group" aria-label="변환 방향">
                 <button type="button" id="dirA" aria-pressed="true">
-                    4.3 → 4.5
+                    4.3 -> 4.5
                 </button>
                 <button type="button" id="dirB" aria-pressed="false">
-                    4.5 → 4.3
+                    4.5 -> 4.3
                 </button>
             </div>
 
@@ -956,7 +956,7 @@
                 <section>
                     <h3>눈금자 조작</h3>
                     계기판을 좌우로 끌면 값이 바뀝니다. 계기판을 선택한 상태에서
-                    <kbd>←</kbd> <kbd>→</kbd>는 0.01, <kbd>PgUp</kbd>
+                    <kbd>&lt;-</kbd> <kbd>-></kbd>는 0.01, <kbd>PgUp</kbd>
                     <kbd>PgDn</kbd>은 0.10, <kbd>Home</kbd> <kbd>End</kbd>는 양
                     끝으로 이동합니다. 가로축이 환산점수 60~100이므로 4.3만점
                     기준 0.40 미만(0.00 포함)은 드래그로 지정할 수 없으며,
@@ -979,7 +979,7 @@
 
                 /* ── 표 정의 (정수 연산: 평점×100, 점수×10) ── */
                 // 부동소수점 오차를 피하려고 평점은 100배, 환산점수는 10배 정수로 다룬다.
-                // 예: g=300 → 평점 3.00, s=860 → 환산점수 86.0
+                // 예: g=300 -> 평점 3.00, s=860 -> 환산점수 86.0
 
                 // 두 눈금자가 공유하는 가로축의 범위. 4.3표와 4.5표를 같은 좌표계에
                 // 세우는 기준이라 눈금·커서·드래그 좌표가 모두 여기서 나온다.
@@ -1005,8 +1005,8 @@
                     if (g >= 400) return 1000 - (450 - g) * 2;
                     return 500 + g;
                 }
-                // 평점(g, 0.01 단위)을 전부 순회하며 "환산점수 → 평점" 역방향 조회용 인덱스를 만든다.
-                // map: 환산점수 → 평점 (정확히 일치하는 값 찾기)
+                // 평점(g, 0.01 단위)을 전부 순회하며 "환산점수 -> 평점" 역방향 조회용 인덱스를 만든다.
+                // map: 환산점수 -> 평점 (정확히 일치하는 값 찾기)
                 // list: 존재하는 모든 (평점, 환산점수) 쌍 — 근사 조회에 사용
                 //
                 // ※ 전제: score43/score45 모두 g에 대해 순증가(구간별 기울기 +1 또는 +2)라
@@ -1023,7 +1023,7 @@
                         map[s] = g;
                     }
                     // drag: 가로축에 실제로 올라오는 구간만 미리 잘라둔다.
-                    // (4.3표의 0.00 → 환산 0점은 축 밖이라 드래그로 지정할 수 없음)
+                    // (4.3표의 0.00 -> 환산 0점은 축 밖이라 드래그로 지정할 수 없음)
                     var drag = list.filter(function (e) {
                         return e.s >= 축최소;
                     });
@@ -1040,11 +1040,11 @@
                     }
                     return lo;
                 }
-                // g(정수, 100배) → "3.00" 형태 문자열
+                // g(정수, 100배) -> "3.00" 형태 문자열
                 function fmtG(g) {
                     return (g / 100).toFixed(2);
                 }
-                // s(정수, 10배) → "86.0" 형태 문자열
+                // s(정수, 10배) -> "86.0" 형태 문자열
                 function fmtS(s) {
                     return (s / 10).toFixed(1);
                 }
@@ -1068,7 +1068,7 @@
                 }
 
                 /* ── 상태 ── */
-                // toFive: 현재 변환 방향 (true=4.3→4.5, false=4.5→4.3)
+                // toFive: 현재 변환 방향 (true=4.3 -> 4.5, false=4.5 -> 4.3)
                 // cur: 현재 입력 평점 (100배 정수, 예: 300 = 3.00)
                 // dragging: 계기판을 드래그 중인지 여부
                 var toFive = true,
@@ -1136,8 +1136,8 @@
                     sc.idx = buildIndex(sc.fn, sc.lo, sc.hi);
                 });
 
-                // toFive === true  → 4.3만점을 입력받아 4.5만점으로 변환 (dirA)
-                // toFive === false → 4.5만점을 입력받아 4.3만점으로 변환 (dirB)
+                // toFive === true  -> 4.3만점을 입력받아 4.5만점으로 변환 (dirA)
+                // toFive === false -> 4.5만점을 입력받아 4.3만점으로 변환 (dirB)
                 function src() {
                     return toFive ? S43 : S45;
                 }
@@ -1472,7 +1472,7 @@
                             };
                         } else {
                             // 케이스 3: 두 표의 표기 단위가 달라(0.1점 vs 0.2점 구간)
-                            // 일치하는 값이 없음 → 위/아래 후보 두 개를 함께 보여준다.
+                            // 일치하는 값이 없음 -> 위/아래 후보 두 개를 함께 보여준다.
                             var np = nearestPair(D.idx, s);
                             var 아래 = fmtG(np.lower.g),
                                 위 = fmtG(np.upper.g);
@@ -1722,7 +1722,7 @@
                 });
 
                 /* ── 방향 ── */
-                // 변환 방향(4.3→4.5 / 4.5→4.3) 전환. 슬라이더 min/max, 초기값을
+                // 변환 방향(4.3 -> 4.5 / 4.5 -> 4.3) 전환. 슬라이더 min/max, 초기값을
                 // 새로 설정하고 눈금자를 다시 각인한 뒤 렌더링한다.
                 function setDir(five) {
                     toFive = five;

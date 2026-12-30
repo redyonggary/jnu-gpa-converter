@@ -1025,7 +1025,9 @@
                 // dragging: 계기판을 드래그 중인지 여부
                 var toFive = true,
                     cur = 0, // 실제 초기값은 아래 초기화에서 눈금자 정의(start)로 설정
-                    dragging = false;
+                    dragging = false,
+                    dragFrom = 0, // 드래그 시작 전 값. 스크롤로 판명되면 되돌린다
+                    badInput = false; // 입력창의 글자가 숫자가 아니거나 범위 밖
                 function $(id) {
                     return document.getElementById(id);
                 }
@@ -1100,16 +1102,8 @@
                 function nearestPair(idx, s) {
                     var list = idx.list,
                         i = lowerBound(list, s);
-                    // i 위치는 s 이상인 첫 원소 = upper
-                    var upper = i < list.length ? list[i] : null;
-                    // i가 s와 정확히 같으면 그 자신이 lower, 아니면 바로 앞 원소
-                    var lower =
-                        upper && upper.s === s
-                            ? upper
-                            : i > 0
-                              ? list[i - 1]
-                              : null;
-                    return { lower: lower, upper: upper };
+                    // 두 표 모두 60.0~100.0을 덮으므로 축 안의 s에는 양쪽이 늘 있다
+                    return { lower: list[i - 1], upper: list[i] };
                 }
                 // 환산점수 s(드래그 중 마우스 x좌표에서 계산된 실수)에 가장 가까운 평점을
                 // 찾는다. 드래그할 때 커서가 "표에 실재하는 평점"에만 붙도록 스냅시키는 용도.
@@ -1206,11 +1200,11 @@
                 }
 
                 // 눈금자 위에 현재 값 g를 가리키는 다이아몬드 마커(.mk)를 그리거나 갱신한다.
-                // g가 없거나(null) 표에 없는 값이면 마커를 아예 제거한다.
+                // g가 없거나(null) 표에 없거나 축 밖(0.00)이면 마커를 아예 제거한다.
                 function setMarker(sc, g) {
                     var mk = sc.el.querySelector(".mk");
                     var s = g === null || g === undefined ? null : sc.fn(g);
-                    if (s === null) {
+                    if (s === null || s < 축최소) {
                         if (mk) mk.remove();
                         return;
                     }
@@ -1230,7 +1224,6 @@
                     clear(sc.el, ".cand");
                     if (!pair) return;
                     [pair.lower, pair.upper].forEach(function (e, i) {
-                        if (!e) return;
                         var n = document.createElement("span");
                         // lo/hi로 라벨을 좌우로 갈라 겹침을 막는다 (CSS 참조)
                         n.className = "cand " + (i === 0 ? "lo" : "hi");
@@ -1336,7 +1329,7 @@
                 function render() {
                     var S = src(),
                         D = dst();
-                    // 입력창·키보드·방향 전환은 범위 밖 값을 만들 수 있어 여기서 조인다
+                    // ± 버튼과 키보드는 끝을 넘어갈 수 있어 여기서 조인다
                     if (cur < S.lo) cur = S.lo;
                     if (cur > S.hi) cur = S.hi;
                     // 입력창에 포커스가 있을 때는 타이핑 중인 값을 덮어쓰지 않는다
@@ -1344,12 +1337,13 @@
                         gpaIn.value = fmtG(cur);
 
                     plate.setAttribute("aria-valuenow", fmtG(cur));
-                    inValEl.textContent = fmtG(cur);
+                    gpaIn.setAttribute("aria-invalid", badInput);
+                    inValEl.textContent = badInput ? "—" : fmtG(cur);
                     inUnitEl.textContent = S.unit;
                     outUnitEl.textContent = D.unit + " 평점평균";
 
-                    var s = S.fn(cur);
-                    setMarker(S, cur);
+                    var s = badInput ? null : S.fn(cur);
+                    setMarker(S, badInput ? null : cur);
                     setCands(S43, null);
                     setCands(S45, null);
 
@@ -1362,7 +1356,24 @@
                     //   p      : 커서·마커의 가로 위치(%). null이면 축 밖
                     //   center : 대조표를 어느 평점 기준으로 펼칠지
                     var o;
-                    if (s === null) {
+                    if (badInput) {
+                        o = {
+                            score: "—",
+                            result: "입력 확인",
+                            flag:
+                                S.unit +
+                                " 평점은 <b>" +
+                                fmtG(S.lo) +
+                                "~" +
+                                fmtG(S.hi) +
+                                "</b> 사이의 숫자로 입력해 주십시오.",
+                            miss: true,
+                            mark: null,
+                            tail: ", 직접 입력한 값은 범위를 벗어남",
+                            p: null,
+                            center: null,
+                        };
+                    } else if (s === null) {
                         // 케이스 1: 입력 평점 자체가 원표에 없는 값 (4.3만점의 0.40 미만)
                         o = {
                             score: "—",
@@ -1395,39 +1406,45 @@
                                 p: pct(s),
                                 center: exact,
                             };
+                        } else if (s < 축최소) {
+                            // 4.3만점 0.00(환산 0점). 4.5 기준표는 60.0점부터라 짝이 없다
+                            o = {
+                                score: fmtS(s),
+                                result: "대응값 없음",
+                                flag:
+                                    D.unit +
+                                    " 표는 환산점수 <b>60.0</b>부터 있어 <b>" +
+                                    fmtS(s) +
+                                    "</b>에 대응하는 값이 없습니다.",
+                                miss: true,
+                                mark: null,
+                                tail: 읽기 + "대응값 없음",
+                                p: null,
+                                center: null,
+                            };
                         } else {
                             // 케이스 3: 두 표의 표기 단위가 달라(0.1점 vs 0.2점 구간)
                             // 일치하는 값이 없음 → 위/아래 후보 두 개를 함께 보여준다.
                             var np = nearestPair(D.idx, s);
-                            // 후보가 아예 없는 쪽(축 밖)은 "—"/"없음"으로 표기
-                            var 아래 = np.lower ? fmtG(np.lower.g) : null,
-                                위 = np.upper ? fmtG(np.upper.g) : null;
+                            var 아래 = fmtG(np.lower.g),
+                                위 = fmtG(np.upper.g);
                             o = {
                                 score: fmtS(s),
-                                result: (아래 || "—") + " ~ " + (위 || "—"),
+                                result: 아래 + " ~ " + 위,
                                 flag:
                                     "환산점수 <b>" +
                                     fmtS(s) +
                                     "</b>와 일치하는 값이 대상 표에 없습니다. 아래 <b>" +
-                                    (np.lower
-                                        ? 아래 + " (" + fmtS(np.lower.s) + ")"
-                                        : "없음") +
+                                    아래 + " (" + fmtS(np.lower.s) + ")" +
                                     "</b>, 위 <b>" +
-                                    (np.upper
-                                        ? 위 + " (" + fmtS(np.upper.s) + ")"
-                                        : "없음") +
+                                    위 + " (" + fmtS(np.upper.s) + ")" +
                                     "</b> 사이에 위치합니다.",
                                 miss: true,
                                 mark: null,
                                 cands: np,
-                                tail:
-                                    읽기 +
-                                    (아래 || "없음") +
-                                    "과 " +
-                                    (위 || "없음") +
-                                    " 사이",
+                                tail: 읽기 + 아래 + "과 " + 위 + " 사이",
                                 p: pct(s),
-                                center: np.lower ? np.lower.g : null,
+                                center: np.lower.g,
                             };
                         }
                     }
@@ -1438,8 +1455,9 @@
                     // 플래그 색을 miss에서 파생시킨다 — 둘이 어긋날 수 없다
                     flagEl.className = o.miss ? "flag" : "flag ok";
                     flagEl.innerHTML = o.flag;
-                    // 축 밖(환산 불가)이면 커서를 왼쪽 끝에 세워둔다
-                    cursor.style.left = (o.p === null ? 0 : o.p) + "%";
+                    // 축 밖(환산 불가)이면 60점 자리를 가리키지 않게 커서를 감춘다
+                    cursor.hidden = o.p === null;
+                    if (o.p !== null) cursor.style.left = o.p + "%";
                     setMarker(D, o.mark);
                     if (o.cands) setCands(D, o.cands);
                     say(o.tail);
@@ -1451,7 +1469,8 @@
                 // center 평점을 기준으로 위아래 4단계(0.04)씩, 총 최대 9행의 표를 만든다.
                 // 현재 위치한 행에는 "here" 클래스를 붙여 하이라이트한다.
                 function tableHTML(sc, center) {
-                    var rows = "<tr><th>평점평균</th><th>환산점수</th></tr>";
+                    var rows = "<tr><th>평점평균</th><th>환산점수</th></tr>",
+                        here = center; // null이면 가운데 구간만 보이고 강조는 없다
                     if (center === null)
                         center = Math.round((sc.lo + sc.hi) / 2);
                     for (var g = center + 4; g >= center - 4; g--) {
@@ -1460,7 +1479,7 @@
                         if (s === null) continue;
                         rows +=
                             '<tr class="' +
-                            (g === center ? "here" : "") +
+                            (g === here ? "here" : "") +
                             '"><td>' +
                             fmtG(g) +
                             "</td><td>" +
@@ -1478,7 +1497,8 @@
                 var lastCenter = [NaN, NaN];
                 function drawTables(dstG) {
                     // [4.3표 중심, 4.5표 중심] — 입력 쪽은 cur, 반대쪽은 환산 결과
-                    var c = toFive ? [cur, dstG] : [dstG, cur];
+                    var srcG = badInput ? null : cur,
+                        c = toFive ? [srcG, dstG] : [dstG, srcG];
                     if (c[0] === lastCenter[0] && c[1] === lastCenter[1])
                         return;
                     lastCenter = c;
@@ -1492,15 +1512,19 @@
                 }
 
                 /* ── 입력 ── */
-                // 직접 입력창: 타이핑할 때마다 실시간 반영 (parseFloat 실패 시 무시)
+                // 직접 입력창: 타이핑할 때마다 실시간 반영. 쉼표 소수점도 받는다.
+                // 잘못된 값은 끝값으로 바꾸지 않고 알린다 — 오타가 정상 결과로 보이면 안 된다.
                 gpaIn.addEventListener("input", function () {
-                    var v = parseFloat(gpaIn.value);
-                    if (isNaN(v)) return;
-                    cur = Math.round(v * 100);
+                    var v = gpaIn.value.trim().replace(",", "."),
+                        g = Math.round(Number(v) * 100);
+                    if (!v) return;
+                    badInput = !(g >= src().lo && g <= src().hi);
+                    if (!badInput) cur = g;
                     render();
                 });
                 // 포커스를 잃으면 잘못된/빈 입력을 현재 값으로 되돌려 표시 정리
                 gpaIn.addEventListener("blur", function () {
+                    badInput = false;
                     gpaIn.value = fmtG(cur);
                     render();
                 });
@@ -1528,6 +1552,7 @@
                 // 계기판(.plate) 전체가 하나의 드래그 가능 영역. Pointer Events를 사용해
                 // 마우스와 터치를 동일한 로직으로 처리한다.
                 plate.addEventListener("pointerdown", function (ev) {
+                    if (ev.button) return; // 주 버튼(터치 포함)만
                     var g = valueFromX(ev.clientX);
                     if (g === null) return;
                     dragging = true;
@@ -1539,6 +1564,7 @@
                     // 조작 중 안내는 슬라이더의 aria-valuetext가 대신한다.
                     cluster.setAttribute("aria-live", "off");
                     ev.preventDefault();
+                    dragFrom = cur;
                     cur = g;
                     schedule();
                 });
@@ -1563,7 +1589,11 @@
                     render();
                 }
                 plate.addEventListener("pointerup", endDrag);
-                plate.addEventListener("pointercancel", endDrag);
+                // 브라우저가 터치를 세로 스크롤로 가져간 경우. 값을 바꾸려던 게 아니다.
+                plate.addEventListener("pointercancel", function (ev) {
+                    if (dragging) cur = dragFrom;
+                    endDrag(ev);
+                });
 
                 // 계기판에 포커스가 있을 때 키보드로도 조작 가능하게 (접근성).
                 // 방향키: 0.01 단위, PageUp/Down: 0.10 단위, Home/End: 양 끝.

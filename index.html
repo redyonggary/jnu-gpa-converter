@@ -169,6 +169,10 @@
                 outline: 2px solid var(--hair);
                 outline-offset: 3px;
             }
+            /* 드래그가 focus()를 부르면 iOS는 터치에도 테두리를 띄운다. 키보드일 때만 보인다 */
+            .plate.by-pointer:focus-visible {
+                outline: none;
+            }
             .plate.dragging {
                 cursor: grabbing;
             }
@@ -1556,7 +1560,7 @@
                     var g = valueFromX(ev.clientX);
                     if (g === null) return;
                     dragging = true;
-                    plate.classList.add("dragging");
+                    plate.classList.add("dragging", "by-pointer");
                     plate.setPointerCapture(ev.pointerId);
                     plate.focus({ preventScroll: true });
                     // 드래그하는 동안은 판독 3칸의 live 영역을 꺼 둔다. 켜 두면 0.01마다
@@ -1595,9 +1599,14 @@
                     endDrag(ev);
                 });
 
+                plate.addEventListener("blur", function () {
+                    plate.classList.remove("by-pointer");
+                });
+
                 // 계기판에 포커스가 있을 때 키보드로도 조작 가능하게 (접근성).
                 // 방향키: 0.01 단위, PageUp/Down: 0.10 단위, Home/End: 양 끝.
                 plate.addEventListener("keydown", function (ev) {
+                    plate.classList.remove("by-pointer");
                     var S = src(),
                         step = 0;
                     switch (ev.key) {

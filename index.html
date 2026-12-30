@@ -1628,6 +1628,28 @@
                     render();
                 }
                 plate.addEventListener("pointerup", endDrag);
+                // 비스듬히 끌면 브라우저가 스크롤로 가져가 버린다. 가로로 더 움직인 터치는
+                // 드래그로 확정하고 스크롤을 막는다. 세로로 더 움직이면 그대로 스크롤된다.
+                var touchX, touchY, sideways;
+                plate.addEventListener(
+                    "touchstart",
+                    function (ev) {
+                        touchX = ev.touches[0].clientX;
+                        touchY = ev.touches[0].clientY;
+                        sideways = false;
+                    },
+                    { passive: true },
+                );
+                plate.addEventListener(
+                    "touchmove",
+                    function (ev) {
+                        var dx = Math.abs(ev.touches[0].clientX - touchX),
+                            dy = Math.abs(ev.touches[0].clientY - touchY);
+                        if (dx > 3 && dx > dy) sideways = true;
+                        if (sideways && ev.cancelable) ev.preventDefault();
+                    },
+                    { passive: false },
+                );
                 // 브라우저가 터치를 세로 스크롤로 가져간 경우. 값을 바꾸려던 게 아니다.
                 plate.addEventListener("pointercancel", function (ev) {
                     if (dragging) cur = dragFrom;

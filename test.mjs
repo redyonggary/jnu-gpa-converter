@@ -1,4 +1,4 @@
-// 환산식이 학교 원표(docs/conversion-tables.pdf)와 맞는지 본다. 실행: node test.mjs
+// 환산식이 학교 원표(docs/4.3_4.5_환산표.pdf)와 맞는지 본다. 실행: node test.mjs
 // 식이 구간별 직선이라, 구간마다 양 끝값을 고정하면 사이 값도 고정된다.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

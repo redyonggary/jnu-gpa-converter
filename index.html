@@ -736,6 +736,18 @@
             footer section:last-child {
                 margin: 0;
             }
+            footer a {
+                color: var(--plate);
+                text-underline-offset: 3px;
+            }
+            footer a:focus-visible {
+                outline: 2px solid var(--hair);
+                outline-offset: 2px;
+            }
+            footer ul {
+                margin: 4px 0;
+                padding-left: 18px;
+            }
             kbd {
                 font-family: var(--ui);
                 font-size: 10.5px;
@@ -908,6 +920,29 @@
                     4.3만점 평점평균을 [별표 1]로 환산점수(백분율)로 바꾼 뒤,
                     같은 환산점수를 4.5평점평균 환산 기준표에서 역조회합니다. 두
                     눈금자가 하나의 환산점수 축을 공유하는 이유입니다.
+                </section>
+                <section>
+                    <h3>환산표 출처</h3>
+                    <a
+                        href="https://www.jejunu.ac.kr/schoolinfo/help/archive.htm?act=download&amp;page=1&amp;seq=195618&amp;no=1"
+                        >제주대학교 성적업무 처리 지침</a
+                    >(2023. 3. 14. 전부개정)의 [별표 1]과 [별표 2]입니다. 링크가
+                    바뀔 때를 대비해 사본을 함께 둡니다.
+                    <ul>
+                        <li>
+                            <a href="docs/4.3_4.5_환산표.pdf"
+                                >환산표만 (PDF 2쪽)</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="docs/제주대학교%20성적업무%20처리%20지침(전부개정%202023.%2003.%2014.).pdf"
+                                >지침 전문 (PDF 9쪽)</a
+                            >
+                        </li>
+                    </ul>
+                    [별표 2]에는 2.46 행이 빠져 있어, 앞뒤 값(2.45는 74.5,
+                    2.47은 74.7)에 맞춰 74.6으로 계산합니다.
                 </section>
                 <section>
                     <h3>눈금자 조작</h3>

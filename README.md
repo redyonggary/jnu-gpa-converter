@@ -42,7 +42,8 @@
 | 화면 | HTML · CSS · JavaScript 한 파일. 프레임워크와 라이브러리 없음 |
 | 배포 | Vercel (GitHub `main`에 push하면 자동 배포)                   |
 
-AI 코딩 도구(Claude Code)와 함께 만들었습니다.
+AI 코딩 도구(Claude Code)와 함께 만들었습니다. AI에게 준 규칙은 [AGENTS.md](AGENTS.md)
+(`CLAUDE.md`는 그 안내), 이어 온 작업 기록은 [인수인계.md](인수인계.md)에 있습니다.
 
 ## 바로 써 보기
 
